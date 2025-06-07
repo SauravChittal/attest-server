@@ -2,6 +2,7 @@ const express = require('express');
 const snarkjs = require('snarkjs');
 const fs = require('fs');
 const cirjs = require('circomlibjs');
+const e = require('express');
 
 let tree;
 
@@ -33,12 +34,12 @@ app.post('/attest', async (req, res) => {
   // await tree.insert(req.id, att);
   await tree.insert(7, 77);
 
-  const resi = await tree.find(7);
+  const resi = await tree.find(tree.F.e(7));
   let siblings = resi.siblings;
-  for (let i = 0; i < siblings.length; ++i) {
+  for (let i = 0; i < siblings.length; i++) {
     siblings[i] = tree.F.toObject(siblings[i]);
   }
-  while (siblings.length < 16) siblings.push(0);
+  while (siblings.length < 10) siblings.push(0);
 
   // let oldKey, oldVal, isOld0;
   // if (res.found === false) {
@@ -56,8 +57,8 @@ app.post('/attest', async (req, res) => {
     siblings: siblings,
     oldKey: 0,
     oldValue: 0,
-    isOld: 0,
-    key: tree.F.toObject(7),
+    isOld0: 0,
+    key: tree.F.toObject(tree.F.e(7)),
     value: tree.F.toObject(resi.foundValue)
   }
   for (let i in proof) {
