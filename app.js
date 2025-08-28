@@ -85,12 +85,12 @@ app.post('/attest', async (req, res) => {
   const proof = {
     enabled: 1,
     fnc: 0,
-    root: tree.F.toObject(tree.root),
-    siblings: siblings,
+    root: tree.F.toObject(tree.root).toString(),
+    siblings: siblings.map(x => x.toString()),
     oldKey: 0,
     oldValue: 0,
     isOld0: 0,
-    key: tree.F.toObject(tree.F.e(id)),
+    key: tree.F.toObject(tree.F.e(id)).toString(),
     value: tree.F.toObject(resi.foundValue)
   }
   console.log("-----------------------------------------------");
@@ -104,14 +104,21 @@ app.post('/attest', async (req, res) => {
 
 
   console.log("----------------------------------------------------");
+
   BigInt.prototype.toJSON = function () { return Number(this); };
   console.log(JSON.stringify(proof));
+
+  console.log("----------------------------------------------------");
+  // console.log(JSON.stringify(proof));
 
   let wasm, zkey;
   // WASM file
   wasm = fs.readFileSync('./mt_js/mt.wasm');
 
   zkey = fs.readFileSync('./mt.zkey');
+
+  // const { proof: pf, publicSignals } = await snarkjs.groth16.fullProve(proof, wasm, zkey);
+  // console.log(`Proof is ${pf} and pub is ${publicSignals}`);
 
   res.send(proof);
 });
