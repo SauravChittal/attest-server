@@ -24,10 +24,6 @@ app.get('/', (req, res) => {
   res.write("This is the attestation server");
 });
 
-function sleep(ms) {
-  return new Promise(r => setTimeout(r, ms));
-}
-
 async function unPack(proof, baseURL) {
   let proofP = proof;
   const blo = await zke.Blueprint.getBlueprintById(proofP.props.blueprintId, baseURL);
