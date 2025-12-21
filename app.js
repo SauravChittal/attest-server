@@ -4,6 +4,7 @@ const fs = require('fs');
 const cirjs = require('circomlibjs');
 const path = require('path');
 const zke = require('@zk-email/sdk');
+const ver = require('./ver.json');
 
 const sdk = zke.default();
 
@@ -11,6 +12,8 @@ let tree;
 
 const app = express();
 const port = 4000;
+
+const type = "EDDSA";
 
 app.use(express.json());
 
@@ -33,36 +36,47 @@ async function unPack(proof, baseURL) {
 
 app.post('/attest', async (req, res) => {
   // const sdk = zkeSDE();
-  const blueprint = await sdk.getBlueprint("Bisht13/SuccinctZKResidencyInvite@v3");
+  if (type === "ZKEMAIL") {
+    const blueprint = await sdk.getBlueprint("Bisht13/SuccinctZKResidencyInvite@v2");
 
-  console.log(`EM Proof is ${req.body.emailProof}`);
-  const bodP = req.body.emailProof;
-  console.log(`URL is ${bodP.blueprint.baseUrl}`);
+    console.log(`EM Proof is ${req.body.emailProof}`);
+    const bodP = req.body.emailProof;
+    console.log(`URL is ${bodP.blueprint.baseUrl}`);
 
-  const unP = await unPack(bodP, bodP.blueprint.baseUrl);
+    const unP = await unPack(bodP, bodP.blueprint.baseUrl);
 
-  console.log(`Typeof bodP is ${JSON.stringify(unP)}`);
+    console.log(`Typeof bodP is ${JSON.stringify(unP)}`);
 
-  // fs.writeFile("test.json", req.b// ody.emailProof, (err) => {
-  //   if (err) throw err;
-  //   console.log("File written correctly");
-  // })
+    // fs.writeFile("test.json", req.b// ody.emailProof, (err) => {
+    //   if (err) throw err;
+    //   console.log("File written correctly");
+    // })
 
-  const verification = await blueprint.verifyProof(unP);
+    const verification = await blueprint.verifyProof(unP);
 
-  console.log(`Verification is ${verification}`);
+    console.log(`Verification is ${verification}`);
 
-  for (let i in verification) {
-    console.log(`In verification, ${i} maps to ${verification[i]}`);
+    for (let i in verification) {
+      console.log(`In verification, ${i} maps to ${verification[i]}`);
+    }
+    console.log("");
+    console.log(`Verif success is ${typeof verification}`);
+
+    if (verification === false) {
+      res.send("Attestation Failed");
+      return;
+    }
+  } else if (type === "EDDSA") {
+    console.log("Inside EDDSA");
+    const poof = req.body.emailProof;
+    const pubs = [];
+    const veri = await snarkjs.groth16.verify(ver, pubs, poof);
+    console.log(`Verification is ${veri}`);
+    if (veri === false) {
+      res.send("Attestation Failure");
+      return;
+    }
   }
-  console.log("");
-  console.log(`Verif success is ${typeof verification}`);
-
-  if (verification === false) {
-    res.send("Attestation Failed");
-    return;
-  }
-
 
 
   const att = req.body.att;
