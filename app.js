@@ -4,7 +4,7 @@ const fs = require('fs');
 const cirjs = require('circomlibjs');
 const path = require('path');
 const zke = require('@zk-email/sdk');
-const ver = require('./ver.json');
+const ver = require('./supporting_files/ver.json');
 
 const sdk = zke.default();
 
@@ -85,9 +85,9 @@ app.post('/attest', async (req, res) => {
   BigInt.prototype.toJSON = function () { return Number(this); };
   let wasm, zkey;
   // WASM file
-  wasm = fs.readFileSync('./mt_js/mt.wasm');
+  wasm = fs.readFileSync('./supporting_files/mt.wasm');
 
-  zkey = fs.readFileSync('./mt.zkey');
+  zkey = fs.readFileSync('./supporting_files/mt.zkey');
 
   res.send(proof);
 });
